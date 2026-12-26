@@ -37,7 +37,7 @@
 Cloudflare (DNS-only CNAME)
         │
         ▼
-modula-web  (Render free, Docker: nginx + landing + admin)   ← https://modulapp.artisandevs.site
+modula-web  (Render free, Docker: nginx + landing + admin)   ← https://modulapp.artisancloud.online
   ├── /                → landing (estático)
   ├── /admin/          → admin dashboard (estático, base /admin/)
   ├── /api/*  ───────► modula-api.onrender.com        (strip /api/)
@@ -105,14 +105,14 @@ Los valores se cargan por servicio en Render (paso 6).
 
 ```env
 # ─── URLs Públicas ─────────────────────────────────────────────────────────
-APP_PUBLIC_URL=https://modulapp.artisandevs.site
+APP_PUBLIC_URL=https://modulapp.artisancloud.online
 VITE_API_URL=/api
 
 # ─── CORS ─────────────────────────────────────────────────────────────────
-CORS_ORIGINS=https://modulapp.artisandevs.site
+CORS_ORIGINS=https://modulapp.artisancloud.online
 
 # ─── Admin Dashboard URL (para emails de registro) ────────────────────────
-ADMIN_DASHBOARD_URL=https://modulapp.artisandevs.site/admin
+ADMIN_DASHBOARD_URL=https://modulapp.artisancloud.online/admin
 
 # ─── API ↔ payment-service (URLs PÚBLICAS de Render) ──────────────────────
 # api-core llama al payment-service por su URL pública:
@@ -125,7 +125,7 @@ BULL_REDIS_URL=rediss://default:PASSWORD@HOST.upstash.io:6379
 
 # ─── PayPal ───────────────────────────────────────────────────────────────
 PAYPAL_MODE=sandbox
-PAYPAL_WEBHOOK_URL=https://modulapp.artisandevs.site/payments/webhooks/paypal
+PAYPAL_WEBHOOK_URL=https://modulapp.artisancloud.online/payments/webhooks/paypal
 
 # ─── Entornos ─────────────────────────────────────────────────────────────
 NODE_ENV=production
@@ -193,13 +193,13 @@ Las migraciones corren **solas al arrancar** los contenedores:
 
 1. https://developer.paypal.com/dashboard/applications → tu app.
 2. **Webhooks** → Add/Edit:
-   - **Webhook URL:** `https://modulapp.artisandevs.site/payments/webhooks/paypal`
+   - **Webhook URL:** `https://modulapp.artisancloud.online/payments/webhooks/paypal`
    - **Events:** `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`,
      `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.REFUNDED`.
 3. Copia el **Webhook ID** → `PAYPAL_WEBHOOK_ID` en el servicio `modula-payment`.
 4. Return URLs (se construyen desde `APP_PUBLIC_URL`):
-   - Éxito: `https://modulapp.artisandevs.site/checkout/success`
-   - Cancelado: `https://modulapp.artisandevs.site/checkout/cancel`
+   - Éxito: `https://modulapp.artisancloud.online/checkout/success`
+   - Cancelado: `https://modulapp.artisancloud.online/checkout/cancel`
 
 Para **live**: cambiar `PAYPAL_MODE=live`, usar credenciales live y crear un webhook
 live con la misma URL.
@@ -261,8 +261,8 @@ Dejar **`autoDeploy: no`** en los tres servicios: los deploys los dispara el job
 ## 7. Dominio Custom y DNS (Cloudflare)
 
 1. En Render → servicio `modula-web` → **Settings → Custom Domains** → agregar
-   `modulapp.artisandevs.site`. Render lo marca como **verified** tras validar el DNS.
-2. En **Cloudflare DNS** (zona `artisandevs.site`) crear un **CNAME DNS-only**:
+   `modulapp.artisancloud.online`. Render lo marca como **verified** tras validar el DNS.
+2. En **Cloudflare DNS** (zona `artisancloud.online`) crear un **CNAME DNS-only**:
 
    | Tipo  | Nombre     | Valor                            | Proxy   |
    | ----- | ---------- | -------------------------------- | ------- |
@@ -273,8 +273,8 @@ Dejar **`autoDeploy: no`** en los tres servicios: los deploys los dispara el job
 3. Verificar propagación:
 
    ```bash
-   dig +short modulapp.artisandevs.site CNAME
-   curl -fsS https://modulapp.artisandevs.site/health
+   dig +short modulapp.artisancloud.online CNAME
+   curl -fsS https://modulapp.artisancloud.online/health
    ```
 
 ---
@@ -343,25 +343,25 @@ Admin por defecto: `admin@modulapp.com` / `Password123456`
 
 ```bash
 # Landing
-curl -s -o /dev/null -w "%{http_code}\n" https://modulapp.artisandevs.site/          # 200
+curl -s -o /dev/null -w "%{http_code}\n" https://modulapp.artisancloud.online/          # 200
 
 # Admin dashboard + assets
-curl -s -o /dev/null -w "%{http_code}\n" https://modulapp.artisandevs.site/admin/     # 200
+curl -s -o /dev/null -w "%{http_code}\n" https://modulapp.artisancloud.online/admin/     # 200
 
 # API health (vía front-door)
-curl -fsS https://modulapp.artisandevs.site/health                                    # {"status":"ok"}
+curl -fsS https://modulapp.artisancloud.online/health                                    # {"status":"ok"}
 
 # Catálogo (proxy /api → modula-api)
-curl -fsS https://modulapp.artisandevs.site/api/catalog/prototypes | head
+curl -fsS https://modulapp.artisancloud.online/api/catalog/prototypes | head
 
 # Login admin (espera 201 + accessToken)
-curl -fsS -X POST https://modulapp.artisandevs.site/api/admin/auth/login \
+curl -fsS -X POST https://modulapp.artisancloud.online/api/admin/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"admin@modulapp.com","password":"<PASSWORD>"}'
 
 # Webhook de PayPal (sin firma → 401, es lo esperado)
 curl -s -o /dev/null -w "%{http_code}\n" -X POST \
-  https://modulapp.artisandevs.site/payments/webhooks/paypal
+  https://modulapp.artisancloud.online/payments/webhooks/paypal
 ```
 
 ---
@@ -427,7 +427,7 @@ El front-door ya setea `client_max_body_size 50m;` en
 
 ### Webhook PayPal falla
 
-- La URL debe ser exactamente `https://modulapp.artisandevs.site/payments/webhooks/paypal`.
+- La URL debe ser exactamente `https://modulapp.artisancloud.online/payments/webhooks/paypal`.
 - `PAYPAL_WEBHOOK_ID` debe coincidir con el del dashboard.
 
 ### Imágenes rotas
@@ -445,7 +445,7 @@ El front-door ya setea `client_max_body_size 50m;` en
 - [ ] Upstash REST + TCP (`BULL_REDIS_URL`) listos
 - [ ] PayPal webhook apuntando al dominio de producción
 - [ ] 3 servicios creados en Render con sus env vars
-- [ ] Dominio custom `modulapp.artisandevs.site` verified + CNAME DNS-only
+- [ ] Dominio custom `modulapp.artisancloud.online` verified + CNAME DNS-only
 - [ ] Secret `RENDER_API_KEY` en GitHub; CI verde
 - [ ] Seed corrido (datos de ejemplo) + imágenes subidas al bucket
 - [ ] Health check, admin, login y webhook verificados

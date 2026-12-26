@@ -43,7 +43,7 @@ None tracked. `feature-infra-deploy` is closed by the **Render free-tier** deplo
 - Database: Neon (2 databases). Redis: Upstash (REST for cache, TCP for BullMQ).
 - CI-gated deploy: `.github/workflows/ci.yml` job `deploy` (Render API) runs only after
   the `lint-test-build` quality gate passes on a push to `main`.
-- Public URL: https://modulapp.artisandevs.site
+- Public URL: https://modulapp.artisancloud.online
 
 > The old AWS/Terraform tasks (ECR push, Maven CI job, `scripts/prod-up.sh`) are
 > **obsolete** — see `docs/terraform-guide.md` (legacy).

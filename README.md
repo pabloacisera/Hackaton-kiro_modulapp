@@ -267,7 +267,7 @@ Production runs on **Render (free tier)** as three web services, backed by **Neo
 | `modula-api`     | NestJS api-core                               |
 | `modula-payment` | Spring Boot payment service                   |
 
-Public URL: **https://modulapp.artisandevs.site**
+Public URL: **https://modulapp.artisancloud.online**
 
 > **Production note (Render free tier):** all three web services sleep after
 > ~15 minutes without inbound traffic. The first request after inactivity takes

@@ -81,8 +81,8 @@ Before deploying, you need:
 
 See [DEPLOY.md](../DEPLOY.md) §6.1. Key production values:
 
-- `APP_PUBLIC_URL=https://modulapp.artisandevs.site`
-- `CORS_ORIGINS=https://modulapp.artisandevs.site`
+- `APP_PUBLIC_URL=https://modulapp.artisancloud.online`
+- `CORS_ORIGINS=https://modulapp.artisancloud.online`
 - `PAYMENT_SERVICE_URL=https://modula-payment.onrender.com` (on `modula-api`)
 - `API_CORE_WEBHOOK_URL=https://modula-api.onrender.com` (on `modula-payment`)
 - `BULL_REDIS_URL=rediss://...` (TCP, for BullMQ)
@@ -96,7 +96,7 @@ Add the `RENDER_API_KEY` secret to the GitHub repo. The `deploy` job in
 
 ### 4. Custom domain + DNS
 
-- Add `modulapp.artisandevs.site` as a custom domain on `modula-web`.
+- Add `modulapp.artisancloud.online` as a custom domain on `modula-web`.
 - Cloudflare DNS: **CNAME `modulapp` → `modula-web-x8xk.onrender.com`, DNS-only**.
 
 ### 5. Migrations and seed
@@ -108,9 +108,9 @@ Add the `RENDER_API_KEY` secret to the GitHub repo. The `deploy` job in
 ### 6. Verify
 
 ```bash
-curl -fsS https://modulapp.artisandevs.site/health         # {"status":"ok"}
-curl -s -o /dev/null -w "%{http_code}\n" https://modulapp.artisandevs.site/admin/   # 200
-curl -fsS https://modulapp.artisandevs.site/api/catalog/prototypes | head
+curl -fsS https://modulapp.artisancloud.online/health         # {"status":"ok"}
+curl -s -o /dev/null -w "%{http_code}\n" https://modulapp.artisancloud.online/admin/   # 200
+curl -fsS https://modulapp.artisancloud.online/api/catalog/prototypes | head
 ```
 
 ## Updating the Application
@@ -123,7 +123,7 @@ steps. To force a deploy manually, use the Render API (see [DEPLOY.md](../DEPLOY
 | Environment | Infrastructure                  | Database         | Redis        | Domain        |
 | ----------- | ------------------------------- | ---------------- | ------------ | ------------- |
 | Development | Local (docker-compose.yml)      | Local or Neon dev | Upstash dev  | localhost     |
-| Production  | Render (3 web services)         | Neon prod        | Upstash prod | modulapp.artisandevs.site |
+| Production  | Render (3 web services)         | Neon prod        | Upstash prod | modulapp.artisancloud.online |
 
 ## Monitoring & Logs
 
