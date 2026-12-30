@@ -161,6 +161,15 @@ curl -X POST "https://api.render.com/v1/services/SERVICE_ID/deploys" \
 
 Data lives in Neon (external), so it survives service redeploys.
 
+Supabase (Storage) is on the Free plan: it pauses after ~7 days of low database
+activity, which makes `<project>.supabase.co` return NXDOMAIN and breaks all
+product image URLs even though the catalog data in Neon is intact. Resume the
+project in the Supabase Dashboard; the `supabase-keepalive` Cloudflare Worker
+(cron daily) issues real Storage API queries to prevent pauses, and
+`modula-keepalive` (cron every 5 min) keeps the Java payment service warm so
+PayPal webhooks do not hit a 504 on cold start. See `DEPLOY.md` →
+"Mantenimiento en producción".
+
 ### Service replacement
 
 Services are stateless containers — Render can rebuild them from the Dockerfiles at any

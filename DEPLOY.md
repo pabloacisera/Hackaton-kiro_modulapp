@@ -435,17 +435,46 @@ El front-door ya setea `client_max_body_size 50m;` en
 - Verificar que el bucket `SUPABASE_STORAGE_BUCKET` es **público** y que las URLs en
   `proto_images` son absolutas (`https://...supabase.co/storage/v1/object/public/...`).
 - Re-subir las de seed con `infra/seed-images/upload.sh`.
+- **Si el host `<proyecto>.supabase.co` da `NXDOMAIN`** (no resuelve en 8.8.8.8 / 1.1.1.1),
+  el proyecto **Free de Supabase fue pausado por inactividad** (~7 días sin actividad de BD).
+  No se borraron los datos: entrar a *Supabase Dashboard → Resume project* y esperar a que
+  el DNS vuelva a resolver. Luego verificar las imágenes con:
+  `curl -I ${SUPABASE_URL}/storage/v1/object/public/modulapp_bucket/products/seed-bookshelf.jpg`.
+  Para evitar que vuelva a ocurrir, está desplegado el Worker `supabase-keepalive` (ver abajo).
+
+---
+
+## Mantenimiento en producción (workers cron)
+
+Los servicios en Render Free se duermen tras ~15 min sin tráfico y los proyectos Supabase
+Free se pausan tras ~7 días sin actividad. Estos Workers de Cloudflare (cuenta
+`testdeveloperrandom`) mantienen todo despierto **sin modificar los servicios**:
+
+| Worker | Cron | Qué hace |
+|---|---|---|
+| `modula-keepalive` | `*/5 * * * *` | `GET https://modula-payment.onrender.com/health` — evita el 504 de nginx en el primer webhook de PayPal tras arranque en frío (Java) |
+| `supabase-keepalive` | `0 12 * * *` | Consultas reales a `/storage/v1/bucket` y `/storage/v1/object/list/modulapp_bucket` con secrets `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` — cuenta como actividad y evita la pausa del proyecto Free |
+| `telemetry-keepalive` | `*/5 * * * *` | `GET https://telemetry-iot-platform.onrender.com/api/health` (repo `telemetry-iot-platform`) |
+
+Cada Worker expone un endpoint `GET https://<nombre>.testdeveloperrandom.workers.dev/`
+que devuelve `{"ok":true,...}` para verificación manual. Si se contrata Supabase Pro
+(no se pausa), `supabase-keepalive` puede borrarse sin efecto.
+
+Correo del dominio `artisancloud.online`: envío con **Mailjet** (`noreply_patasoft@artisancloud.online`,
+verificado) y **Resend** (para Telemetry), más **Cloudflare Email Routing** para recibir
+`support-tpdroid@artisancloud.online` → Gmail; el SPF root combina ambos proveedores
+(`v=spf1 include:spf.mailjet.com include:_spf.mx.cloudflare.net ~all`).
 
 ---
 
 ## Checklist Final
 
-- [ ] `.env` de producción preparado (valores del paso 3)
-- [ ] 2 bases Neon + migraciones aplicadas
-- [ ] Upstash REST + TCP (`BULL_REDIS_URL`) listos
-- [ ] PayPal webhook apuntando al dominio de producción
-- [ ] 3 servicios creados en Render con sus env vars
-- [ ] Dominio custom `modulapp.artisancloud.online` verified + CNAME DNS-only
-- [ ] Secret `RENDER_API_KEY` en GitHub; CI verde
-- [ ] Seed corrido (datos de ejemplo) + imágenes subidas al bucket
-- [ ] Health check, admin, login y webhook verificados
+- [x] `.env` de producción preparado (valores del paso 3)
+- [x] 2 bases Neon + migraciones aplicadas
+- [x] Upstash REST + TCP (`BULL_REDIS_URL`) listos
+- [x] PayPal webhook apuntando al dominio de producción
+- [x] 3 servicios creados en Render con sus env vars
+- [x] Dominio custom `modulapp.artisancloud.online` verified + CNAME DNS-only
+- [x] Secret `RENDER_API_KEY` en GitHub; CI verde
+- [x] Seed corrido (datos de ejemplo) + imágenes subidas al bucket
+- [x] Health check, admin, login y webhook verificados
